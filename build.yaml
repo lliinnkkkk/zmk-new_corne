@@ -6,11 +6,14 @@
 # Keep using `nrf52840-nosd` for all future builds unless the SoftDevice is
 # restored by re-flashing the bootloader over SWD.
 include:
-  # Left half (central): plain build (Studio would need a local build to combine
-  # the `studio-rpc-usb-uart` and `nrf52840-nosd` snippets).
+  # Pass both snippets as a CMake list because the workflow quotes snippet as a
+  # single west -S argument.
   - board: eyelash_corne_left
     shield: nice_view
-    snippet: nrf52840-nosd
+    cmake-args: >-
+      -DSNIPPET="nrf52840-nosd;studio-rpc-usb-uart"
+      -DCONFIG_ZMK_STUDIO=y
+      -DCONFIG_ZMK_STUDIO_TRANSPORT_BLE=n
     artifact-name: eyelash_corne_left_nosd
 
   # Right half (peripheral).
@@ -23,11 +26,3 @@ include:
   - board: eyelash_corne_left
     shield: settings_reset
     snippet: nrf52840-nosd
-
-  # Uncomment for ZMK Studio (add nrf52840-nosd via a local `west build -S` if
-  # you need it; the cloud workflow accepts only one snippet per entry).
-  # - board: eyelash_corne_left
-  #   shield: nice_view
-  #   snippet: studio-rpc-usb-uart
-  #   cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
-  #   artifact-name: eyelash_corne_studio_left
